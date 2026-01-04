@@ -18,6 +18,7 @@ c_llm_config::c_llm_config(QObject *parent, const KPluginMetaData &metaData)
     m_ui->providerCombo->addItem(QStringLiteral("OpenRouter"), QStringLiteral("OpenRouter"));
     m_ui->providerCombo->addItem(QStringLiteral("Google Gemini"), QStringLiteral("Gemini"));
     m_ui->providerCombo->addItem(QStringLiteral("Groq"), QStringLiteral("Groq"));
+    m_ui->providerCombo->addItem(QStringLiteral("Local LLM"), QStringLiteral("LocalLLM"));
 
     connect(m_ui->providerCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &::c_llm_config::on_provider_changed);
@@ -63,6 +64,9 @@ void c_llm_config::load()
     auto model = group.readEntry(QStringLiteral("Model"), QStringLiteral("gpt-4"));
     m_ui->modelEdit->setText(model);
 
+    auto baseUrl = group.readEntry(QStringLiteral("BaseUrl"), QString());
+    m_ui->baseUrlEdit->setText(baseUrl);
+
     auto maxTokens = group.readEntry(QStringLiteral("MaxTokens"), 150);
     m_ui->maxTokensSpin->setValue(maxTokens);
 
@@ -84,6 +88,7 @@ void c_llm_config::save()
     group.writeEntry(QStringLiteral("ApiKey"), m_ui->apiKeyEdit->text());
     group.writeEntry(QStringLiteral("Provider"), m_ui->providerCombo->currentData().toString());
     group.writeEntry(QStringLiteral("Model"), m_ui->modelEdit->text());
+    group.writeEntry(QStringLiteral("BaseUrl"), m_ui->baseUrlEdit->text());
     group.writeEntry(QStringLiteral("MaxTokens"), m_ui->maxTokensSpin->value());
     group.writeEntry(QStringLiteral("Timeout"), m_ui->timeoutSpin->value() * 1000); // Convert to ms
     group.writeEntry(QStringLiteral("DebounceDelay"), m_ui->debounceDelaySpin->value());
@@ -135,6 +140,11 @@ void c_llm_config::on_provider_changed(int index)
     {
         m_ui->modelEdit->setText(QStringLiteral("llama-3.3-70b-versatile"));
         m_ui->modelEdit->setPlaceholderText(QStringLiteral("e.g., llama-3.3-70b-versatile, mixtral-8x7b-32768"));
+    }
+    else if (provider == QStringLiteral("LocalLLM"))
+    {
+        m_ui->modelEdit->setText(QStringLiteral("default"));
+        m_ui->modelEdit->setPlaceholderText(QStringLiteral("e.g., llama3, mistral, qwen2"));
     }
 
     on_settings_changed();

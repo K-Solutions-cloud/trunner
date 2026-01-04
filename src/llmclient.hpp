@@ -24,7 +24,8 @@ namespace llm
         Anthropic,
         OpenRouter,
         Gemini,
-        Groq
+        Groq,
+        LocalLLM
     };
 
     enum class e_error_code : std::uint8_t
@@ -55,6 +56,7 @@ namespace llm
         QString model;
         int max_tokens{ 150 };
         int timeout_ms{ 30000 };
+        QString baseUrl;
     };
 
     class c_client

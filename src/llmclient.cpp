@@ -56,8 +56,11 @@ namespace llm
         case e_provider::OpenAI:
         case e_provider::OpenRouter:
         case e_provider::Groq:
-            request.setRawHeader("Authorization",
-                                 QStringLiteral("Bearer %1").arg(m_config.apiKey).toUtf8());
+        case e_provider::LocalLLM:
+            if (!m_config.apiKey.isEmpty()) {
+                request.setRawHeader("Authorization",
+                                     QStringLiteral("Bearer %1").arg(m_config.apiKey).toUtf8());
+            }
             break;
         case e_provider::Anthropic:
             request.setRawHeader("x-api-key", m_config.apiKey.toUtf8());
@@ -82,6 +85,7 @@ namespace llm
         case e_provider::OpenAI:
         case e_provider::OpenRouter:
         case e_provider::Groq:
+        case e_provider::LocalLLM:
         {
             QJsonArray messages;
             QJsonObject message;
@@ -157,6 +161,7 @@ namespace llm
         case e_provider::OpenAI:
         case e_provider::OpenRouter:
         case e_provider::Groq:
+        case e_provider::LocalLLM:
         {
             if (!obj.contains(QStringLiteral("choices")))
             {
@@ -242,6 +247,10 @@ namespace llm
                 .arg(m_config.model);
         case e_provider::Groq:
             return QStringLiteral("https://api.groq.com/openai/v1/chat/completions");
+        case e_provider::LocalLLM:
+            return m_config.baseUrl.isEmpty() 
+                ? QStringLiteral("http://localhost:11434/v1/chat/completions") 
+                : m_config.baseUrl;
         }
         return {};
     }
